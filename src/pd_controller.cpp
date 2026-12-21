@@ -1,6 +1,6 @@
 #include "linear_feedback_controller/pd_controller.hpp"
 
-#include "pinocchio/algorithm/joint-configuration.hpp"
+#include <cmath>
 
 namespace linear_feedback_controller {
 
@@ -121,19 +121,19 @@ const Eigen::VectorXd& PDController::compute_control(const Eigen::VectorXd& q,
     throw std::invalid_argument(
         "v.size() != model.nv. Make sure v has the right size (model.nv)");
   }
-  // Embed joint-space q into full pinocchio configuration for difference()
-  const auto full_nq = rmb_->get_nq();
-  Eigen::VectorXd q_full = pinocchio::neutral(rmb_->get_model());
-  q_full.tail(joint_nq) = q;
-  Eigen::VectorXd q_ref_full = pinocchio::neutral(rmb_->get_model());
-  q_ref_full.tail(joint_nq) = q_ref_;
+  // q is one angle per hardware joint (nv = 1 each): the error is q - q_ref,
+  // wrapped to [-pi, pi] on continuous joints as pinocchio::difference does.
+  const auto& model = rmb_->get_model();
+  const int offset_v = model.nv - joint_nv;  // free-flyer velocity size
+  error_q_ = q - q_ref_;
+  for (pinocchio::JointIndex j = 1; j < model.joints.size(); ++j) {
+    if (model.nqs[j] == 2 && model.nvs[j] == 1) {
+      double& e = error_q_[model.idx_vs[j] - offset_v];
+      e = std::remainder(e, 2.0 * M_PI);
+    }
+  }
 
-  // pinocchio::difference returns full nv; take only the actuated tail
-  const Eigen::VectorXd error_q =
-      pinocchio::difference(rmb_->get_model(), q_ref_full, q_full)
-          .tail(joint_nv);
-
-  control_ = tau_ref_.array() - p_gains_.array() * error_q.array() -
+  control_ = tau_ref_.array() - p_gains_.array() * error_q_.array() -
              d_gains_.array() * v.array();
 
   return control_;
