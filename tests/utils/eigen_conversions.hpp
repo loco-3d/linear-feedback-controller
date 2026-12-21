@@ -19,7 +19,7 @@ inline auto PrintTo(const JointState& joint_state, std::ostream* os) noexcept
   const auto number_of_joints = joint_state.name.size();
   *os << number_of_joints << " joints: ";
 
-  for (auto i = 0; i < number_of_joints; ++i) {
+  for (std::size_t i = 0; i < number_of_joints; ++i) {
     *os << std::quoted(joint_state.name[i]) << " = {";
     using tpl = std::tuple<std::string_view, const ::Eigen::VectorXd&>;
     for (auto&& [name, range] : {
@@ -31,8 +31,9 @@ inline auto PrintTo(const JointState& joint_state, std::ostream* os) noexcept
 
       // JointState (from ROS) may contains empty ranges/vectors,
       // hence why doing the 'if' below
-      if (i < range.size()) {
-        *os << range[i];
+      const auto idx = static_cast<::Eigen::Index>(i);
+      if (idx < range.size()) {
+        *os << range[idx];
       } else {
         *os << "N/A";
       }

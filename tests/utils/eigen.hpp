@@ -136,7 +136,8 @@ auto PrintTo(const Eigen::DenseBase<VectorType>& vector, std::ostream* os,
     *os << ".data = ";
   }
 
-  if (fmt.strip and (vector.size() > (fmt.strip->head + fmt.strip->tail))) {
+  if (fmt.strip and (static_cast<std::size_t>(vector.size()) >
+                     (fmt.strip->head + fmt.strip->tail))) {
     *os << vector.head(fmt.strip->head).format(fmt.io_fmt);
     *os << fmt.io_fmt.rowSeparator << "..." << fmt.io_fmt.rowSeparator;
     *os << vector.tail(fmt.strip->tail).format(fmt.io_fmt);
