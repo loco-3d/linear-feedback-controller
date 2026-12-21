@@ -105,7 +105,7 @@ LinearFeedbackControllerRos::on_export_reference_interfaces() {
   for (size_t i = 0; i < reference_interface_names_.size(); ++i) {
     reference_interfaces.push_back(hardware_interface::CommandInterface(
         get_node()->get_name(), reference_interface_names_[i],
-        &reference_interfaces_[i]));
+        reference_interfaces_.data() + i));
   }
   return reference_interfaces;
 }
@@ -263,21 +263,20 @@ return_type LinearFeedbackControllerRos::update_and_write_commands(
   }
 
   // Write the output of the control (joint effort), in the command interface.
-  const auto joint_nv = lfc_.get_robot_model()->get_joint_nv();
-  for (Eigen::Index i = 0; i < joint_nv; ++i) {
+  for (std::size_t i = 0; i < joint_effort_command_interface_.size(); ++i) {
+    const double effort = output_joint_effort_[static_cast<Eigen::Index>(i)];
 #if CONTROLLER_INTERFACE_VERSION_AT_LEAST(4, 0, 0)  // jazzy version
-    bool ret = joint_effort_command_interface_[i].get().set_value(
-        output_joint_effort_[i]);
+    bool ret = joint_effort_command_interface_[i].get().set_value(effort);
     if (!ret) {
       RCLCPP_ERROR_STREAM(
           get_node()->get_logger(),
           "Error in writing command value ["
-              << output_joint_effort_[i] << "] at this interface: ["
+              << effort << "] at this interface: ["
               << joint_effort_command_interface_[i].get().get_name() << "]");
       return controller_interface::return_type::ERROR;
     }
 #else  // humble version
-    joint_effort_command_interface_[i].get().set_value(output_joint_effort_[i]);
+    joint_effort_command_interface_[i].get().set_value(effort);
 #endif
   }
 
@@ -359,26 +358,26 @@ bool LinearFeedbackControllerRos::read_state_from_references() {
 
 #if CONTROLLER_INTERFACE_VERSION_AT_LEAST(4, 0, 0)  // jazzy version
     input_sensor_.base_pose = Eigen::VectorXd::Map(
-        &reference_values_[offset_base_pose], base_pose_size);
-    input_sensor_.joint_state.position =
-        Eigen::VectorXd::Map(&reference_values_[offset_joint_pos], joint_nv);
+        reference_values_.data() + offset_base_pose, base_pose_size);
+    input_sensor_.joint_state.position = Eigen::VectorXd::Map(
+        reference_values_.data() + offset_joint_pos, joint_nv);
     input_sensor_.base_twist = Eigen::VectorXd::Map(
-        &reference_values_[offset_base_twist], base_twist_size);
-    new_joint_velocity_ =
-        Eigen::VectorXd::Map(&reference_values_[offset_joint_vel], joint_nv);
-    input_sensor_.joint_state.effort =
-        Eigen::VectorXd::Map(&reference_values_[offset_joint_eff], joint_nv);
+        reference_values_.data() + offset_base_twist, base_twist_size);
+    new_joint_velocity_ = Eigen::VectorXd::Map(
+        reference_values_.data() + offset_joint_vel, joint_nv);
+    input_sensor_.joint_state.effort = Eigen::VectorXd::Map(
+        reference_values_.data() + offset_joint_eff, joint_nv);
 #else  // humble version
     input_sensor_.base_pose = Eigen::VectorXd::Map(
-        &reference_interfaces_[offset_base_pose], base_pose_size);
+        reference_interfaces_.data() + offset_base_pose, base_pose_size);
     input_sensor_.joint_state.position = Eigen::VectorXd::Map(
-        &reference_interfaces_[offset_joint_pos], joint_nv);
+        reference_interfaces_.data() + offset_joint_pos, joint_nv);
     input_sensor_.base_twist = Eigen::VectorXd::Map(
-        &reference_interfaces_[offset_base_twist], base_twist_size);
+        reference_interfaces_.data() + offset_base_twist, base_twist_size);
     new_joint_velocity_ = Eigen::VectorXd::Map(
-        &reference_interfaces_[offset_joint_vel], joint_nv);
+        reference_interfaces_.data() + offset_joint_vel, joint_nv);
     input_sensor_.joint_state.effort = Eigen::VectorXd::Map(
-        &reference_interfaces_[offset_joint_eff], joint_nv);
+        reference_interfaces_.data() + offset_joint_eff, joint_nv);
 #endif
 
   } else {
@@ -412,19 +411,19 @@ bool LinearFeedbackControllerRos::read_state_from_references() {
     input_sensor_.base_twist.fill(std::numeric_limits<double>::signaling_NaN());
 
 #if CONTROLLER_INTERFACE_VERSION_AT_LEAST(4, 0, 0)  // jazzy version
-    input_sensor_.joint_state.position =
-        Eigen::VectorXd::Map(&reference_values_[offset_joint_pos], joint_nv);
-    new_joint_velocity_ =
-        Eigen::VectorXd::Map(&reference_values_[offset_joint_vel], joint_nv);
-    input_sensor_.joint_state.effort =
-        Eigen::VectorXd::Map(&reference_values_[offset_joint_eff], joint_nv);
+    input_sensor_.joint_state.position = Eigen::VectorXd::Map(
+        reference_values_.data() + offset_joint_pos, joint_nv);
+    new_joint_velocity_ = Eigen::VectorXd::Map(
+        reference_values_.data() + offset_joint_vel, joint_nv);
+    input_sensor_.joint_state.effort = Eigen::VectorXd::Map(
+        reference_values_.data() + offset_joint_eff, joint_nv);
 #else  // humble version
     input_sensor_.joint_state.position = Eigen::VectorXd::Map(
-        &reference_interfaces_[offset_joint_pos], joint_nv);
+        reference_interfaces_.data() + offset_joint_pos, joint_nv);
     new_joint_velocity_ = Eigen::VectorXd::Map(
-        &reference_interfaces_[offset_joint_vel], joint_nv);
+        reference_interfaces_.data() + offset_joint_vel, joint_nv);
     input_sensor_.joint_state.effort = Eigen::VectorXd::Map(
-        &reference_interfaces_[offset_joint_eff], joint_nv);
+        reference_interfaces_.data() + offset_joint_eff, joint_nv);
 #endif
   }
 
@@ -706,7 +705,7 @@ bool LinearFeedbackControllerRos::allocate_memory() {
 
   // Command vector (efforts) : one effort per controlled joint
   output_joint_effort_ = Eigen::VectorXd::Zero(joint_nv);
-  joint_effort_command_interface_.reserve(joint_nv);
+  joint_effort_command_interface_.reserve(static_cast<std::size_t>(joint_nv));
   joint_effort_command_interface_.clear();
 
   // Name of the controlled joints
@@ -726,9 +725,12 @@ bool LinearFeedbackControllerRos::allocate_memory() {
   input_sensor_.base_twist.fill(std::numeric_limits<double>::signaling_NaN());
 
   // Same dimensions on ROS message side
-  input_sensor_msg_.joint_state.position.resize(joint_nv, 0.0);
-  input_sensor_msg_.joint_state.velocity.resize(joint_nv, 0.0);
-  input_sensor_msg_.joint_state.effort.resize(joint_nv, 0.0);
+  input_sensor_msg_.joint_state.position.resize(
+      static_cast<std::size_t>(joint_nv), 0.0);
+  input_sensor_msg_.joint_state.velocity.resize(
+      static_cast<std::size_t>(joint_nv), 0.0);
+  input_sensor_msg_.joint_state.effort.resize(
+      static_cast<std::size_t>(joint_nv), 0.0);
 
   // Initial state of the controller = current sensor state
 

@@ -45,10 +45,10 @@ void PDController::set_gains(const std::vector<double>& p_gains,
         "PDController is not initialized. Call initialize() before "
         "set_gains().");
   }
-  if (p_gains.size() != static_cast<Eigen::Index>(rmb_->get_joint_nv())) {
+  if (p_gains.size() != static_cast<std::size_t>(rmb_->get_joint_nv())) {
     throw std::invalid_argument("p_gains.size() != joint_nv.");
   }
-  if (d_gains.size() != static_cast<Eigen::Index>(rmb_->get_joint_nv())) {
+  if (d_gains.size() != static_cast<std::size_t>(rmb_->get_joint_nv())) {
     throw std::invalid_argument("d_gains.size() != joint_nv.");
   }
   for (const auto& val : p_gains) {
@@ -64,8 +64,10 @@ void PDController::set_gains(const std::vector<double>& p_gains,
     }
   }
 
-  p_gains_ = Eigen::VectorXd::Map(p_gains.data(), p_gains.size());
-  d_gains_ = Eigen::VectorXd::Map(d_gains.data(), d_gains.size());
+  p_gains_ = Eigen::VectorXd::Map(p_gains.data(),
+                                  static_cast<Eigen::Index>(p_gains.size()));
+  d_gains_ = Eigen::VectorXd::Map(d_gains.data(),
+                                  static_cast<Eigen::Index>(d_gains.size()));
 }
 
 void PDController::set_reference(const Eigen::VectorXd& tau_ref,
