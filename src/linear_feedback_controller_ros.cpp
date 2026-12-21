@@ -562,13 +562,13 @@ void LinearFeedbackControllerRos::register_var(
                     &bookkeeping_);
   REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_z", &vec(2),
                     &bookkeeping_);
-  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_qx", &vec(0),
+  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_qx", &vec(3),
                     &bookkeeping_);
-  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_qy", &vec(1),
+  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_qy", &vec(4),
                     &bookkeeping_);
-  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_qz", &vec(2),
+  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_qz", &vec(5),
                     &bookkeeping_);
-  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_qw", &vec(2),
+  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_qw", &vec(6),
                     &bookkeeping_);
 }
 
@@ -580,11 +580,11 @@ void LinearFeedbackControllerRos::register_var(
                     &bookkeeping_);
   REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_z", &vec(2),
                     &bookkeeping_);
-  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_wx", &vec(0),
+  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_wx", &vec(3),
                     &bookkeeping_);
-  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_wy", &vec(1),
+  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_wy", &vec(4),
                     &bookkeeping_);
-  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_wz", &vec(2),
+  REGISTER_VARIABLE(get_node(), "/introspection_data", id + "_wz", &vec(5),
                     &bookkeeping_);
 }
 
