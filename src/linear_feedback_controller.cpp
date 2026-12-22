@@ -75,7 +75,6 @@ const Eigen::VectorXd& LinearFeedbackController::compute_control(
     const bool remove_gravity_compensation_effort) {
   // Shortcuts for easier code writing.
   const auto& sensor_js = sensor.joint_state;
-  const auto& ctrl_js = control.initial_state.joint_state;
 
   // Self documented variables.
   const bool control_msg_received = !control.feedforward.hasNaN();

@@ -114,9 +114,6 @@ bool RobotModelBuilder::parse_moving_joint_names(
   auto root_name = std::find(moving_joint_names_.begin(),
                              moving_joint_names_.end(), "root_joint");
   if (root_name != moving_joint_names_.end()) {
-    const std::size_t idx_root =
-        static_cast<std::size_t>(root_name - moving_joint_names_.begin());
-
     // remove the name
     moving_joint_names_.erase(root_name);
 
@@ -127,12 +124,6 @@ bool RobotModelBuilder::parse_moving_joint_names(
                              root_joint_id);
     if (root_id != moving_joint_ids_.end()) {
       moving_joint_ids_.erase(root_id);
-    }
-
-    // also remove nq and nv entries
-    if (idx_root < joint_nq_per_joint_.size()) {
-      joint_nq_per_joint_.erase(joint_nq_per_joint_.begin() + idx_root);
-      joint_nv_per_joint_.erase(joint_nv_per_joint_.begin() + idx_root);
     }
   }
 
@@ -176,8 +167,8 @@ bool RobotModelBuilder::parse_moving_joint_names(
                 << "interface." << std::endl;
       return false;
     }
-    std::size_t it_dist =
-        (size_t)std::distance(controlled_joint_names.begin(), it);
+    std::size_t it_dist = static_cast<std::size_t>(
+        std::distance(controlled_joint_names.begin(), it));
     pin_to_hwi_.emplace(std::make_pair(i, it_dist));
   }
 

@@ -101,7 +101,6 @@ TEST_F(RobotModelBuilderNonFreeFlyerTest, LockedJointIdsAreEmpty) {
 
 TEST_F(RobotModelBuilderNonFreeFlyerTest,
        PinocchioToHardwareInterfaceMapIsCorrect) {
-  const auto& model = builder->get_model();
   const auto& pin_to_hwi = builder->get_pinocchio_to_hardware_interface_map();
   ASSERT_EQ(pin_to_hwi.size(), 3);
 
@@ -216,7 +215,6 @@ TEST_F(RobotModelBuilderFreeFlyerTest, MovingJointIdsAreCorrect) {
 
 TEST_F(RobotModelBuilderFreeFlyerTest,
        PinocchioToHardwareInterfaceMapIsCorrect) {
-  const auto& model = builder->get_model();
   const auto& pin_to_hwi = builder->get_pinocchio_to_hardware_interface_map();
   ASSERT_EQ(pin_to_hwi.size(), 3);
 

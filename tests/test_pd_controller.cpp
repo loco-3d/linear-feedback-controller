@@ -221,3 +221,32 @@ TEST_F(PDControllerComputationTest,
   EXPECT_THROW(controller_->compute_control(q_correct_size, v_wrong_size),
                std::invalid_argument);
 }
+
+// A continuous joint has nq = 2 (cos, sin) in Pinocchio but one hardware
+// position: the PD error must stay per hardware joint, wrapped to [-pi, pi].
+TEST(PDControllerContinuousJoint, ErrorIsPerHardwareJoint) {
+  const std::string urdf = R"(
+    <robot name="r">
+      <link name="base_link"/><link name="l1"/><link name="l2"/><link name="l3"/>
+      <joint name="j1" type="revolute"><parent link="base_link"/><child link="l1"/>
+        <limit effort="1" lower="-3.2" upper="3.2" velocity="1"/></joint>
+      <joint name="j2" type="continuous"><parent link="l1"/><child link="l2"/></joint>
+      <joint name="j3" type="revolute"><parent link="l2"/><child link="l3"/>
+        <limit effort="1" lower="-3.2" upper="3.2" velocity="1"/></joint>
+    </robot>)";
+  const std::vector<std::string> joints = {"j1", "j2", "j3"};
+  auto rmb = std::make_shared<linear_feedback_controller::RobotModelBuilder>();
+  ASSERT_TRUE(rmb->build_model(urdf, joints, joints, false));
+
+  linear_feedback_controller::PDController pd;
+  pd.initialize(rmb);
+  pd.set_gains(Eigen::VectorXd::Ones(3), Eigen::VectorXd::Zero(3));
+  pd.set_reference(Eigen::VectorXd::Zero(3), Eigen::Vector3d(0.0, 3.0, 0.0));
+
+  // j2 goes from 3.0 to -3.0: the short way is +0.283 rad, not -6 rad.
+  const Eigen::VectorXd& tau = pd.compute_control(
+      Eigen::Vector3d(0.1, -3.0, 0.3), Eigen::VectorXd::Zero(3));
+  EXPECT_NEAR(tau(0), -0.1, 1e-9);
+  EXPECT_NEAR(tau(1), -(2.0 * M_PI - 6.0), 1e-9);
+  EXPECT_NEAR(tau(2), -0.3, 1e-9);
+}

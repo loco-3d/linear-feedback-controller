@@ -37,6 +37,7 @@ class LINEAR_FEEDBACK_CONTROLLER_PUBLIC PDController {
   Eigen::VectorXd p_gains_;
   Eigen::VectorXd d_gains_;
   Eigen::VectorXd control_;
+  Eigen::VectorXd error_q_;
   RobotModelBuilder::SharedPtr rmb_;
 };
 

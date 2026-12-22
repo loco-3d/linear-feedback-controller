@@ -135,7 +135,7 @@ struct [[nodiscard]] Mutation final {
     if (mutation.IsAborted()) {
       *os << " ABORTED ";
     } else {
-      *os << ".ptr = " << (void*)mutation.ptr_;
+      *os << ".ptr = " << static_cast<const void*>(mutation.ptr_);
 
       if (fmt.show_data) {
         *os << " -> ";

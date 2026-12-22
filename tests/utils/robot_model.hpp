@@ -265,7 +265,8 @@ inline auto PrintTo(const ModelDescription& model, std::ostream* os,
       *os << *robot_name;
     } else {
       *os << "str{";
-      *os << ".data() = @ " << (void const*)model.urdf.data() << ", ";
+      *os << ".data() = @ " << static_cast<const void*>(model.urdf.data())
+          << ", ";
       *os << ".size() = " << model.urdf.size() << ", ";
       *os << "}";
     }

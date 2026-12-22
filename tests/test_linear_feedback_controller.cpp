@@ -466,9 +466,9 @@ INSTANTIATE_TEST_SUITE_P(
             {{.name = "l01"}, {.name = "l12"}, {.name = "l23"}},
         },
         {500ms, 1s})),
-    [](const auto& info) {
+    [](const auto& param_info) {
       std::stringstream stream;
-      PrintTo(info.param, &stream, {.as_param_name = true});
+      PrintTo(param_info.param, &stream, {.as_param_name = true});
       return stream.str();
     });
 

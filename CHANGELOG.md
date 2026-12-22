@@ -9,6 +9,10 @@ Releases are available on the [github repository](https://github.com/loco-3d/lin
 
 ## [Unreleased]
 
+- PDController: fix the error on continuous joints
+- fix the introspection of the base orientation and angular velocity
+- fix compiler warnings, build the tests as C++20
+
 ## [4.1.0] - 2026-10-30
 
 - add optional MPC command-delay compensation
